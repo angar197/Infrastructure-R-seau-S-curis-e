@@ -1,0 +1,34 @@
+enable
+conf t
+
+hostname OUTSIDE-ROUTER
+enable password admin2025
+service password-encryption
+
+username admin password admin2025
+ip domain-name school.com
+
+! SSH
+line vty 0 1
+ login local
+ transport input ssh
+
+crypto key generate rsa
+1024
+
+! Interfaces
+interface g0/0
+ ip address 209.165.76.2 255.255.255.252
+ no shutdown
+
+interface s0/0/0
+ ip address 209.165.76.5 255.255.255.252
+ no shutdown
+
+! OSPF
+router ospf 50
+ router-id 1.1.1.1
+ network 209.165.76.0 0.0.0.3 area 0
+ network 209.165.76.4 0.0.0.3 area 0
+
+do wr

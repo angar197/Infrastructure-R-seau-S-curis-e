@@ -1,0 +1,59 @@
+enable
+conf t
+
+hostname FIREWALL
+enable password admin2025
+
+! Interfaces
+interface g1/1
+ nameif INSIDE
+ security-level 100
+ ip address 192.168.0.1 255.255.255.252
+ no shutdown
+
+interface g1/2
+ nameif DMZ
+ security-level 70
+ ip address 172.16.10.1 255.255.255.240
+ no shutdown
+
+interface g1/3
+ nameif OUTSIDE
+ security-level 0
+ ip address 209.165.76.1 255.255.255.252
+ no shutdown
+
+! OSPF
+router ospf 50
+ router-id 209.165.0.0
+ network 172.16.10.0 255.255.255.240 area 0
+ network 192.168.0.0 255.255.255.252 area 0
+ network 209.165.76.0 255.255.255.252 area 0
+
+! Default route
+route OUTSIDE 0.0.0.0 0.0.0.0 209.165.76.2
+
+! NAT (PAT)
+object network inside-network
+ subnet 192.168.1.0 255.255.255.128
+ nat (INSIDE,OUTSIDE) dynamic interface
+
+! ACL - DMZ
+access-list DMZ-ACCESS extended permit icmp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240
+access-list DMZ-ACCESS extended permit tcp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240 eq 80
+access-list DMZ-ACCESS extended permit tcp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240 eq 8080
+access-list DMZ-ACCESS extended permit tcp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240 eq 53
+access-list DMZ-ACCESS extended permit udp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240 eq 53
+
+access-group DMZ-ACCESS in interface DMZ
+
+! ACL - INSIDE
+access-list INSIDE-ACCESS extended permit icmp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240
+access-list INSIDE-ACCESS extended permit tcp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240 eq 80
+access-list INSIDE-ACCESS extended permit tcp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240 eq 8080
+access-list INSIDE-ACCESS extended permit tcp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240 eq 53
+access-list INSIDE-ACCESS extended permit udp 192.168.0.0 255.255.255.252 172.16.10.0 255.255.255.240 eq 53
+
+access-group INSIDE-ACCESS in interface DMZ
+
+write memory

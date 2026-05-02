@@ -1,0 +1,26 @@
+enable
+conf t
+
+hostname SALLE
+enable password ADMIN2025
+service password-encryption
+
+! VLAN creation
+vlan 10
+ name administration
+vlan 20
+ name prof
+vlan 30
+ name etudiants
+vlan 40
+ name invite
+
+! Assign ports (example)
+interface f0/3
+ switchport access vlan 20
+
+interface range f0/5-24
+ switchport access vlan 30
+
+! Save
+do wr

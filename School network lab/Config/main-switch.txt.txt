@@ -1,0 +1,57 @@
+enable
+conf t
+
+hostname Main-Switch
+enable password ADMIN2025
+service password-encryption
+
+! VLANs
+vlan 10
+ name administration
+vlan 20
+ name prof
+vlan 30
+ name etudiants
+vlan 40
+ name invite
+
+! Trunk ports
+interface range f0/5 - 21
+ switchport trunk encapsulation dot1Q
+ switchport mode trunk
+
+! VLAN interfaces (SVI)
+interface vlan 10
+ ip address 192.168.4.65 255.255.255.224
+ ip helper-address 192.168.1.2
+ no shutdown
+
+interface vlan 20
+ ip address 192.168.4.1 255.255.255.192
+ ip helper-address 192.168.1.2
+ no shutdown
+
+interface vlan 30
+ ip address 192.168.2.1 255.255.254.0
+ ip helper-address 192.168.1.2
+ no shutdown
+
+interface vlan 40
+ ip address 192.168.4.97 255.255.255.224
+ ip helper-address 192.168.1.2
+ no shutdown
+
+! Enable routing
+ip routing
+
+! OSPF
+router ospf 50
+ router-id 3.3.3.3
+ network 192.168.0.0 0.0.0.3 area 0
+ network 192.168.1.0 0.0.0.255 area 0
+ network 192.168.2.0 0.0.1.255 area 0
+ network 192.168.4.0 0.0.0.63 area 0
+ network 192.168.4.64 0.0.0.31 area 0
+ network 192.168.4.96 0.0.0.31 area 0
+
+do wr
